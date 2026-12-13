@@ -1,5 +1,5 @@
 {
-  "name": "No BS QR",
+  "name": "HYROX QR",
   "id": "REPLACE_WITH_ID_FROM_FIGMA",
   "api": "1.0.0",
   "main": "code.js",
@@ -8,6 +8,6 @@
   "documentAccess": "dynamic-page",
   "networkAccess": {
     "allowedDomains": ["none"],
-    "reasoning": "No BS QR makes QR codes entirely inside the plugin. Nothing is sent anywhere."
+    "reasoning": "HYROX QR makes QR codes entirely inside the plugin. Nothing is sent anywhere."
   }
 }

@@ -1,7 +1,7 @@
-// No BS QR · Figma plugin
+// HYROX QR · Figma plugin (built on No BS QR)
 // The UI (ui.html) makes the QR code; this file only places it on the canvas.
 
-figma.showUI(__html__, { width: 440, height: 760, themeColors: true, title: 'No BS QR' });
+figma.showUI(__html__, { width: 440, height: 760, themeColors: true, title: 'HYROX QR' });
 
 // Put a new node next to the current selection, or in the middle of the viewport.
 function place(node) {

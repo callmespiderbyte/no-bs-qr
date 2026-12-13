@@ -1,6 +1,7 @@
 // Builds the Figma plugin UI (figma-plugin/ui.html) from the English homepage.
-// Run after scripts/build.mjs:  node scripts/build-figma.mjs <node_modules folder>
-// The node_modules folder must hold qrcode-generator@1.4.4, @fontsource-variable/archivo and @fontsource/geist-mono.
+// Run after scripts/build.mjs:  node scripts/build-figma.mjs <node_modules folder> <HYROX brand folder>
+// The HYROX brand folder (Brutal fonts, wordmark) is licensed to HYROX and is NOT in this repo; neither is the built ui.html.
+// The node_modules folder must hold qrcode-generator@1.4.4.
 //
 // The plugin has no network access, so the QR library and both fonts are built into the HTML.
 // Saving becomes "Place on canvas": a vector (SVG) or an image (PNG) node, sent to code.js.
@@ -11,10 +12,10 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const NM = process.argv[2];
-if (!NM) throw new Error('Usage: node scripts/build-figma.mjs <node_modules folder>');
+const BRAND = process.argv[3]; // HYROX brand folder: brutal-{light,regular,medium,bold}.woff2 + hyrox-wordmark.svg
+if (!NM || !BRAND) throw new Error('Usage: node scripts/build-figma.mjs <node_modules folder> <HYROX brand folder>');
 
 let s = readFileSync(join(ROOT, 'index.html'), 'utf8');
-const b64 = (p) => readFileSync(join(NM, p)).toString('base64');
 
 function rep(a, b, what) {
   if (!s.includes(a)) throw new Error('Figma build: could not find ' + what);
@@ -30,17 +31,11 @@ function drop(re, what) {
 drop(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n?/, 'structured data');
 s = s.replace(/<link rel="(?:canonical|alternate|icon|apple-touch-icon|manifest|preconnect)"[^>]*>\n?/g, '');
 s = s.replace(/<meta (?:name|property)="(?:description|keywords|robots|author|application-name|theme-color|og:[^"]*|twitter:[^"]*)"[^>]*>\n?/g, '');
-const fonts = `<style>
-@font-face{font-family:"Archivo";src:url(data:font/woff2;base64,${b64('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2')}) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:block}
-@font-face{font-family:"Geist Mono";src:url(data:font/woff2;base64,${b64('@fontsource/geist-mono/files/geist-mono-latin-400-normal.woff2')}) format("woff2");font-weight:400;font-display:block}
-@font-face{font-family:"Geist Mono";src:url(data:font/woff2;base64,${b64('@fontsource/geist-mono/files/geist-mono-latin-500-normal.woff2')}) format("woff2");font-weight:500;font-display:block}
-@font-face{font-family:"Geist Mono";src:url(data:font/woff2;base64,${b64('@fontsource/geist-mono/files/geist-mono-latin-600-normal.woff2')}) format("woff2");font-weight:600;font-display:block}
-</style>`;
 drop(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]*>/, 'Google Fonts link');
-s = s.replace('</head>', fonts + '\n</head>');
+// Archivo and Geist Mono are replaced by Brutal in the HYROX edition below
 rep('<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>',
   '<script>\n' + readFileSync(join(NM, 'qrcode-generator/qrcode.js'), 'utf8') + '\n</script>', 'QR library script tag');
-s = s.replace(/<title>[^<]*<\/title>/, '<title>No BS QR</title>');
+s = s.replace(/<title>[^<]*<\/title>/, '<title>HYROX QR</title>');
 
 // zip and PDF are not used in Figma, so their loaders point nowhere
 s = s.replace(/const LIBS=\{[^}]*\};/, "const LIBS={};");
@@ -102,11 +97,54 @@ rep(`  $$('[data-dl]').forEach(b=>{ b.addEventListener('click',doDownload); b.ad
 
 // --- theme: follow Figma's light or dark UI ---
 rep('<script>\n(function(){', `<script>
-function applyTheme(){ const d=document.documentElement; d.setAttribute('data-theme', d.classList.contains('figma-dark')?'dark':'light'); }
-applyTheme(); new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+function applyTheme(){ document.documentElement.setAttribute('data-theme','dark'); }
+applyTheme();
 </script>
 <script>
 (function(){`, 'main script start');
+
+
+// ================= HYROX edition =================
+const bb64 = (f) => readFileSync(join(BRAND, f)).toString('base64');
+const wordmark = readFileSync(join(BRAND, 'hyrox-wordmark.svg'), 'utf8').replace('<svg ', '<svg class="hx-wm" role="img" aria-label="HYROX" ');
+s = s.replace('</head>', `<style>
+@font-face{font-family:"Brutal";src:url(data:font/woff2;base64,${bb64('brutal-light.woff2')}) format("woff2");font-weight:300}
+@font-face{font-family:"Brutal";src:url(data:font/woff2;base64,${bb64('brutal-regular.woff2')}) format("woff2");font-weight:400}
+@font-face{font-family:"Brutal";src:url(data:font/woff2;base64,${bb64('brutal-medium.woff2')}) format("woff2");font-weight:500 600}
+@font-face{font-family:"Brutal";src:url(data:font/woff2;base64,${bb64('brutal-bold.woff2')}) format("woff2");font-weight:700 900}
+:root,:root[data-theme="dark"]{--paper:#000;--card:#000;--bone:#151515;--ash:#2b2b2b;--stone:#8c8c8c;--graphite:#cfcfcf;--ink:#fff;--bad:#ff6b57;
+  --wide:"Brutal","Helvetica Neue",Arial,sans-serif;--mono:"Brutal","Helvetica Neue",Arial,sans-serif;color-scheme:dark}
+body{font-feature-settings:"tnum" 1,"lnum" 1;font-size:12px;letter-spacing:.01em}
+*{font-stretch:100%!important}
+.w-head h2,.primary,.copybtn{letter-spacing:.04em}
+.w-head h2 span{border-radius:0}
+.hx-bar{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 14px}
+.hx-wm{height:20px;width:auto;color:#fff;display:block}
+.hx-bar span{font-weight:500;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--stone)}
+footer .credit .mark{display:none}
+</style>
+</head>`);
+// HYROX wordmark bar above the tool
+rep('<div class="layout">', `<div class="hx-bar">${wordmark}<span>QR code tool &gt;</span></div>\n  <div class="layout">`, 'layout start');
+// one style only: square pattern, square corners, square centre. The Style widget goes.
+s = s.replace(/\s*<!-- 3\. Style -->\s*<section class="w"/, '\n      <section class="w" hidden');
+if (!s.includes('<section class="w" hidden')) throw new Error('Figma build: could not find Style widget');
+rep('<h2 id="h3w"><span>4</span>Shape</h2>', '<h2 id="h3w"><span>3</span>Shape</h2>', 'Shape number');
+rep('<h2 id="h4w"><span>5</span>Place</h2>', '<h2 id="h4w"><span>4</span>Place</h2>', 'Place number');
+rep("mod:'square',eyeO:'square',eyeI:'square',", "mod:'square',eyeO:'square',eyeI:'square',", 'square defaults');
+// HYROX colours: black and white only in the presets
+s = s.replace(/const PRESETS = \[[\s\S]*?\];/, `const PRESETS = [
+    {name:'Black on white', bg:'#ffffff', fg:'#000000', bgT:false, fgT:false},
+    {name:'White on black', bg:'#000000', fg:'#ffffff', bgT:false, fgT:false},
+    {name:'Black, no background', bg:'#ffffff', fg:'#000000', bgT:true, fgT:false},
+    {name:'White, no background', bg:'#000000', fg:'#ffffff', bgT:true, fgT:false},
+    {name:'Cut out of black', bg:'#000000', fg:'#ffffff', bgT:false, fgT:true},
+    {name:'Cut out of white', bg:'#ffffff', fg:'#000000', bgT:false, fgT:true},
+  ];`);
+rep("bg:'#ffffff',bgT:false,fg:'#0c0c0b'", "bg:'#ffffff',bgT:false,fg:'#000000'", 'default colours');
+rep('<small id="colourName">Ink on white</small>', '<small id="colourName">Black on white</small>', 'colour name');
+// credit
+s = s.replace(/<span class="by">[^<]*<\/span><span class="who">[^<]*<\/span>/, '<span class="by">Built for the HYROX design team by </span><span class="who">Jomiro Eming</span>');
 
 // --- layout for a narrow panel: preview on top, actions pinned to the bottom ---
 const css = `<style>

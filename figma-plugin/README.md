@@ -1,20 +1,12 @@
-# No BS QR · Figma plugin
+# HYROX QR · Figma plugin
 
-The No BS QR builder as a private Figma plugin. Same tool as the site, but saving becomes **Place on canvas**: the QR code lands next to your selection as an editable vector, or as a PNG image.
+A HYROX-branded build of No BS QR for the HYROX Figma organisation. Same builder as the site, locked to one on-brand style (square modules, square corners, black and white presets), set in Brutal with the HYROX wordmark. Saving becomes **Place on canvas**: a vector or a PNG next to your selection. No network access.
 
-- No network access. The QR library and fonts are built into `ui.html`, so nothing leaves Figma.
-- Works in Figma Design and FigJam. Follows Figma's light or dark theme.
+## Not in this repo
+Brutal Type and the HYROX wordmark are HYROX brand assets, so the built `ui.html` and the listing images in `assets/` are git-ignored. To build, keep a private brand folder with `brutal-light.woff2`, `brutal-regular.woff2`, `brutal-medium.woff2`, `brutal-bold.woff2` and `hyrox-wordmark.svg`, then after `node scripts/build.mjs`:
 
-## Build
-`ui.html` is generated from the site. After `node scripts/build.mjs`, run:
+    npm i qrcode-generator@1.4.4 --prefix /tmp/nm
+    node scripts/build-figma.mjs /tmp/nm/node_modules /path/to/hyrox-brand
 
-    npm i qrcode-generator@1.4.4 @fontsource-variable/archivo @fontsource/geist-mono --prefix /tmp/nm
-    node scripts/build-figma.mjs /tmp/nm/node_modules
-
-## Test
-Figma desktop app › Plugins › Development › Import plugin from manifest… › pick `manifest.json`.
-
-## Publish privately
-Plugins › Manage plugins › No BS QR › Publish › Publish to: your organisation. Paste the ID Figma gives you into `"id"` in `manifest.json`.
-
-Assets for the listing are in `assets/`: `icon-128.png` (and `icon-512.png`), `cover-1920x1080.png`.
+## Test and publish
+Figma desktop › Plugins › Development › Import plugin from manifest… › `manifest.json`. Publish from Manage plugins in development, to the HYROX organisation only, and paste the ID into `"id"`.
