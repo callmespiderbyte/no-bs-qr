@@ -147,7 +147,8 @@ s = s.replace(/const PRESETS = \[[\s\S]*?\];/, `const PRESETS = [
 rep("bg:'#ffffff',bgT:false,fg:'#0c0c0b'", "bg:'#ffffff',bgT:false,fg:'#000000'", 'default colours');
 rep('<small id="colourName">Ink on white</small>', '<small id="colourName">Black on white</small>', 'colour name');
 // credit
-s = s.replace(/<span class="by">[^<]*<\/span><span class="who">[^<]*<\/span>/, '<span class="by">Built for the HYROX design team by </span><span class="who">Jomiro Eming</span>');
+s = s.replace(/\s*<a class="credit"[\s\S]*?<\/a>/, '');
+if (s.includes('class="credit"')) throw new Error('Figma build: could not remove credit');
 
 // --- layout for a narrow panel: preview on top, actions pinned to the bottom ---
 const css = `<style>
