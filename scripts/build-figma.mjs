@@ -35,7 +35,7 @@ drop(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]*>/, 'Goo
 // Archivo and Geist Mono are replaced by Brutal in the HYROX edition below
 rep('<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>',
   '<script>\n' + readFileSync(join(NM, 'qrcode-generator/qrcode.js'), 'utf8') + '\n</script>', 'QR library script tag');
-s = s.replace(/<title>[^<]*<\/title>/, '<title>HYROX QR</title>');
+s = s.replace(/<title>[^<]*<\/title>/, '<title>HYROX_QR CODE GENERATOR</title>');
 
 // zip and PDF are not used in Figma, so their loaders point nowhere
 s = s.replace(/const LIBS=\{[^}]*\};/, "const LIBS={};");

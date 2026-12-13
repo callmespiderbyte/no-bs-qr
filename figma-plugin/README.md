@@ -1,4 +1,4 @@
-# HYROX QR · Figma plugin
+# HYROX_QR CODE GENERATOR · Figma plugin
 
 A HYROX-branded build of No BS QR for the HYROX Figma organisation. Same builder as the site, locked to one on-brand style (square modules, square corners, black and white presets), set in Brutal with the HYROX wordmark. Saving becomes **Place on canvas**: a vector or a PNG next to your selection. No network access.
 
