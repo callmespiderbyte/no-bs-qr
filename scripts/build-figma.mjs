@@ -99,6 +99,9 @@ rep(`  $$('[data-dl]').forEach(b=>{ b.addEventListener('click',doDownload); b.ad
 rep('<script>\n(function(){', `<script>
 function applyTheme(){ document.documentElement.setAttribute('data-theme','dark'); }
 applyTheme();
+/* Preview stays pinned at the top and shrinks as you scroll down */
+(function(){ let raf=0; const set=()=>{ raf=0; const k=Math.min(1,Math.max(0,(scrollY-40)/160)); document.documentElement.style.setProperty('--pv',k.toFixed(3)); };
+  addEventListener('scroll',()=>{ if(!raf) raf=requestAnimationFrame(set); },{passive:true}); })();
 </script>
 <script>
 (function(){`, 'main script start');
@@ -153,10 +156,12 @@ const css = `<style>
 header,footer .gh{display:none!important}
 footer>span{color:var(--stone)}
 .layout,.widgets{grid-template-columns:1fr!important;gap:12px}
-.preview{display:block!important;position:static!important;order:-1}
+.preview{display:block!important;position:sticky!important;top:0;z-index:5;order:-1;align-self:start;background:var(--card);box-shadow:0 -12px 0 var(--paper),0 12px 0 var(--paper)}
+.preview .stage{padding:calc(14px - 8px*var(--pv,0)) 14px!important}
+.preview .frame{max-width:calc(200px - 90px*var(--pv,0))!important}
+.preview .w-head{padding:calc(10px - 3px*var(--pv,0)) 12px}
 .preview .dl-area,.preview .meta{display:none!important}
 .preview .stage{padding:14px}
-.frame{max-width:200px}
 .w-head{padding:10px 12px}.w-body{padding:12px;gap:12px}
 .dock{display:grid!important;position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--ink);padding:10px 12px;
   grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)!important;grid-template-areas:"info info" "copy dl"!important;gap:8px}
