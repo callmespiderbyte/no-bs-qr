@@ -1,0 +1,13 @@
+{
+  "name": "No BS QR",
+  "id": "REPLACE_WITH_ID_FROM_FIGMA",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma", "figjam"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["none"],
+    "reasoning": "No BS QR makes QR codes entirely inside the plugin. Nothing is sent anywhere."
+  }
+}
